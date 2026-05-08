@@ -23,13 +23,7 @@ app.use((req, res, next) => {
     next();
 });
 
-app.get('/', (req, res) => {
-    res.send(`
-        <h1>BetBuddy API is running</h1>
-        <p>This is the backend for the Bets Soccer application.</p>
-        <p>Visit the <a href="/api-docs">API Documentation</a> to see available endpoints.</p>
-    `);
-});
+
 
 async function awaitInit(req, res, next) {
     try {
