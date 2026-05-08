@@ -33,14 +33,11 @@ app.get('/', (req, res) => {
 
 async function awaitInit(req, res, next) {
     try {
-        const timeout = new Promise((_, reject) => 
-            setTimeout(() => reject(new Error("Timeout de inicialización")), 5000)
-        );
-        await Promise.race([sim.initialized, timeout]);
+        await sim.initialized;
         next();
     } catch (err) {
-        console.warn("⚠️ Solicitud procesada sin esperar inicialización completa:", err.message);
-        next();
+        console.error("⚠️ Solicitud rechazada por inicialización fallida/en curso:", err);
+        res.status(503).json({ error: "Servicio inicializándose, por favor reintente", details: err.message });
     }
 }
 app.use('/api', awaitInit);
@@ -255,16 +252,7 @@ app.get('/api/leaderboard', (req, res) => {
 });
 
 app.get('/api/matches', async (req, res) => {
-    let matches = sim.allMatches.filter(m => m.jornada === sim.state.currentJornada);
-    
-    if (matches.length === 0 && sim.db.teams.length > 0) {
-        console.warn("⚠️ No se encontraron partidos, generando mock de emergencia");
-        matches = [
-            { id: 1, jornada: 1, home: 'Real Madrid', away: 'FC Barcelona', homeScore: 0, awayScore: 0, status: 'live', minute: 45, time: new Date().toISOString(), league: 'La Liga' },
-            { id: 2, jornada: 1, home: 'Atlético Madrid', away: 'Sevilla FC', homeScore: 1, awayScore: 0, status: 'live', minute: 20, time: new Date().toISOString(), league: 'La Liga' }
-        ];
-    }
-    res.json(matches);
+    res.json(sim.allMatches.filter(m => m.jornada === sim.state.currentJornada));
 });
 
 app.get('/api/matches/:id', (req, res) => {
@@ -275,11 +263,8 @@ app.get('/api/matches/:id', (req, res) => {
 });
 
 app.get('/api/league/standings', async (req, res) => {
-    let standings = sim.getStandings();
-    if (standings.length === 0 && sim.db.teams.length > 0) {
-        standings = sim.db.teams.map(t => ({ ...t, pj:0, pg:0, pe:0, pp:0, gf:0, gc:0, pts:0 }));
-    }
-    res.json(standings);
+    await sim.tick();
+    res.json(sim.getStandings());
 });
 
 app.get('/api/teams/:teamName/players', (req, res) => {

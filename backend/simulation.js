@@ -50,90 +50,48 @@ class SimulationEngine {
     }
 
     async loadData() {
-        try {
-            const timeoutPromise = new Promise((_, reject) => 
-                setTimeout(() => reject(new Error("DB Timeout")), 3000)
-            );
+        const [
+            userRes, teamRes, matchRes, betRes,
+            msgRes, stateRes, playerRes, notifRes
+        ] = await Promise.all([
+            db.query('SELECT * FROM users'),
+            db.query('SELECT * FROM teams'),
+            db.query('SELECT * FROM matches ORDER BY id ASC'),
+            db.query('SELECT * FROM bets'),
+            db.query('SELECT * FROM messages'),
+            db.query('SELECT state FROM simulation_state WHERE id = 1'),
+            db.query('SELECT * FROM players'),
+            db.query('SELECT * FROM notifications ORDER BY created_at DESC LIMIT 50')
+        ]);
 
-            const [
-                userRes, teamRes, matchRes, betRes,
-                msgRes, stateRes, playerRes, notifRes
-            ] = await Promise.race([
-                Promise.all([
-                    db.query('SELECT * FROM users'),
-                    db.query('SELECT * FROM teams'),
-                    db.query('SELECT * FROM matches ORDER BY id ASC'),
-                    db.query('SELECT * FROM bets'),
-                    db.query('SELECT * FROM messages'),
-                    db.query('SELECT state FROM simulation_state WHERE id = 1'),
-                    db.query('SELECT * FROM players'),
-                    db.query('SELECT * FROM notifications ORDER BY created_at DESC LIMIT 50')
-                ]),
-                timeoutPromise
-            ]);
-
-            this.db = {
-                users: userRes.rows,
-                bets: betRes.rows.map(b => ({ id: b.id, userId: b.user_id, matchId: b.match_id, homeScore: b.home_score, awayScore: b.away_score, pointsEarned: b.points_earned })),
-                messages: msgRes.rows,
-                matches: [],
-                allMatches: matchRes.rows.map(m => ({
-                    id: m.id,
-                    jornada: m.jornada,
-                    home: m.home_team,
-                    away: m.away_team,
-                    homeScore: m.home_score,
-                    awayScore: m.away_score,
-                    status: m.status,
-                    time: m.time.toISOString(),
-                    league: m.league,
-                    events: m.events
-                })),
-                teams: teamRes.rows,
-                simulationState: stateRes.rows[0]?.state || null,
-                players: playerRes.rows,
-                notifications: notifRes.rows.map(n => ({
-                    id: n.id,
-                    userId: n.user_id,
-                    title: n.title,
-                    message: n.message,
-                    createdAt: n.created_at
-                }))
-            };
-        } catch (error) {
-            console.error("⚠️ Error conectando con Postgres, usando datos de respaldo locales:", error.message);
-            
-            const fallbackTeams = [
-                { name: 'Real Madrid', strength: 92 }, { name: 'FC Barcelona', strength: 90 },
-                { name: 'Atlético Madrid', strength: 88 }, { name: 'Real Sociedad', strength: 84 },
-                { name: 'Villarreal', strength: 82 }, { name: 'Real Betis', strength: 81 },
-                { name: 'Athletic Club', strength: 83 }, { name: 'Sevilla FC', strength: 80 },
-                { name: 'Osasuna', strength: 78 }, { name: 'Girona FC', strength: 85 },
-                { name: 'Rayo Vallecano', strength: 76 }, { name: 'Celta de Vigo', strength: 77 },
-                { name: 'Valencia CF', strength: 79 }, { name: 'Getafe CF', strength: 76 },
-                { name: 'RCD Mallorca', strength: 75 }, { name: 'UD Las Palmas', strength: 74 },
-                { name: 'Deportivo Alavés', strength: 73 }, { name: 'Granada CF', strength: 70 },
-                { name: 'Cádiz CF', strength: 71 }, { name: 'UD Almería', strength: 69 }
-            ].map(t => ({ ...t, pj:0, pg:0, pe:0, pp:0, gf:0, gc:0, pts:0 }));
-
-            this.db = {
-                users: [],
-                bets: [],
-                messages: [],
-                matches: [],
-                allMatches: [],
-                teams: fallbackTeams,
-                simulationState: null,
-                players: fallbackTeams.map((t, i) => ({
-                    id: i + 1,
-                    name: `Estrella ${t.name}`,
-                    team_name: t.name,
-                    avatar_url: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(t.name)}`,
-                    goals: Math.floor(Math.random() * 5)
-                })),
-                notifications: []
-            };
-        }
+        this.db = {
+            users: userRes.rows,
+            bets: betRes.rows.map(b => ({ id: b.id, userId: b.user_id, matchId: b.match_id, homeScore: b.home_score, awayScore: b.away_score, pointsEarned: b.points_earned })),
+            messages: msgRes.rows,
+            matches: [],
+            allMatches: matchRes.rows.map(m => ({
+                id: m.id,
+                jornada: m.jornada,
+                home: m.home_team,
+                away: m.away_team,
+                homeScore: m.home_score,
+                awayScore: m.away_score,
+                status: m.status,
+                time: m.time.toISOString(),
+                league: m.league,
+                events: m.events
+            })),
+            teams: teamRes.rows,
+            simulationState: stateRes.rows[0]?.state || null,
+            players: playerRes.rows,
+            notifications: notifRes.rows.map(n => ({
+                id: n.id,
+                userId: n.user_id,
+                title: n.title,
+                message: n.message,
+                createdAt: n.created_at
+            }))
+        };
 
         this.state = this.db.simulationState || {
             currentJornada: 1,
