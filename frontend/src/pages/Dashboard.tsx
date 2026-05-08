@@ -19,6 +19,7 @@ import { useHistory } from 'react-router-dom';
 import { Timer } from 'lucide-react';
 import { soccerService } from '../services/soccerService';
 import { notificationService } from '../services/notificationService';
+import { getTeamLogo } from '../utils/logoHelper';
 
 const Dashboard: React.FC = () => {
   const [matches, setMatches] = useState<any[]>([]);
@@ -115,20 +116,23 @@ const Dashboard: React.FC = () => {
 
                   <IonGrid className="ion-no-padding">
                     <IonRow className="ion-align-items-center">
-                      <IonCol size="5" style={{ textAlign: 'right' }}>
-                        <div style={{ fontWeight: '600', fontSize: '1.1rem' }}>{match.home}</div>
+                      <IonCol size="4" style={{ textAlign: 'center' }}>
+                        <img src={getTeamLogo(match.home)} alt={match.home} style={{ width: '40px', height: '40px', marginBottom: '8px', objectFit: 'contain' }} />
+                        <div style={{ fontWeight: '600', fontSize: '0.9rem' }}>{match.home}</div>
                       </IonCol>
-                      <IonCol size="2" style={{ textAlign: 'center' }}>
+                      <IonCol size="4" style={{ textAlign: 'center' }}>
                         <div style={{ 
                           fontSize: '1.5rem', 
                           fontWeight: '800', 
-                          color: match.status === 'live' ? 'var(--neon-green)' : '#fff' 
+                          color: match.status === 'live' ? 'var(--neon-green)' : '#fff',
+                          marginBottom: '8px'
                         }}>
                           {match.status === 'pending' ? 'vs' : `${match.homeScore} - ${match.awayScore}`}
                         </div>
                       </IonCol>
-                      <IonCol size="5" style={{ textAlign: 'left' }}>
-                        <div style={{ fontWeight: '600', fontSize: '1.1rem' }}>{match.away}</div>
+                      <IonCol size="4" style={{ textAlign: 'center' }}>
+                        <img src={getTeamLogo(match.away)} alt={match.away} style={{ width: '40px', height: '40px', marginBottom: '8px', objectFit: 'contain' }} />
+                        <div style={{ fontWeight: '600', fontSize: '0.9rem' }}>{match.away}</div>
                       </IonCol>
                     </IonRow>
                   </IonGrid>

@@ -21,6 +21,7 @@ import { useParams } from 'react-router-dom';
 import { Send, Trophy, Ghost } from 'lucide-react';
 import { soccerService } from '../services/soccerService';
 import { useAuth } from '../context/AuthContext';
+import { getTeamLogo } from '../utils/logoHelper';
 import api from '../services/api';
 
 const MatchDetail: React.FC = () => {
@@ -114,7 +115,8 @@ const MatchDetail: React.FC = () => {
           borderBottom: '1px solid rgba(255,255,255,0.05)'
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center' }}>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: 1, textAlign: 'center' }}>
+              <img src={getTeamLogo(match.home)} alt={match.home} style={{ width: '64px', height: '64px', marginBottom: '12px', objectFit: 'contain' }} />
               <div style={{ fontSize: '1.2rem', fontWeight: '700' }}>{match.home}</div>
             </div>
             <div style={{ flex: 1 }}>
@@ -125,7 +127,8 @@ const MatchDetail: React.FC = () => {
                 {match.status === 'live' ? `${match.minute}'` : match.status === 'finished' ? 'Finalizado' : 'Próximamente'}
               </div>
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: 1, textAlign: 'center' }}>
+              <img src={getTeamLogo(match.away)} alt={match.away} style={{ width: '64px', height: '64px', marginBottom: '12px', objectFit: 'contain' }} />
               <div style={{ fontSize: '1.2rem', fontWeight: '700' }}>{match.away}</div>
             </div>
           </div>
