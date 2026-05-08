@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { Preferences } from '@capacitor/preferences';
 
-const API_BASE_URL = 'https://pr-final-bets-soccer-gamma.vercel.app';
+const API_BASE_URL = 'https://bets-soccer-backend.vercel.app';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
